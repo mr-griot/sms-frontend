@@ -1,0 +1,178 @@
+<!-- excel-generator.html - UPDATED with correct specifications -->
+<div class="card">
+  <h2 class="card-title"> Data Generation</h2>
+  <p class="card-subtitle">Generate Excel file with student records according to specifications</p>
+   <div class="input-group">
+      <label for="recordCount">
+        <strong>Number of Records to Generate:</strong>
+        <span class="current-value">{{ formatNumber(numberOfRecords) }}</span>
+      </label>
+      
+      <div class="input-container">
+        <div class="input-with-buttons">
+          <button class="btn-input-decrement" (click)="decrementRecords()">-</button>
+          <input 
+            type="number" 
+            id="recordCount"
+            [(ngModel)]="numberOfRecords"
+            [min]="minRecords"
+            [max]="maxRecords"
+            class="record-input"
+            (change)="setRecords($any($event.target).value)">
+          <button class="btn-input-increment" (click)="incrementRecords()">+</button>
+        </div>
+        
+        <div class="input-hint">
+          Enter a number between {{ formatNumber(minRecords) }} and {{ formatNumber(maxRecords) }}
+        </div>
+      </div>
+      
+      <div class="quick-buttons">
+        <button class="btn-quick" (click)="setRecords(10)">10</button>
+        <button class="btn-quick" (click)="setRecords(100)">100</button>
+        <button class="btn-quick" (click)="setRecords(1000)">1K</button>
+        <button class="btn-quick" (click)="setRecords(10000)">10K</button>
+        <button class="btn-quick" (click)="setRecords(100000)">100K</button>
+      </div>
+      
+      <div class="range-info">
+        <span>Range: {{ formatNumber(minRecords) }} - {{ formatNumber(maxRecords) }} records</span>
+        <span class="file-size">Estimated size: {{ calculateFileSize(numberOfRecords) }}</span>
+      </div>
+    </div>
+    
+    
+  </div>
+
+  <div class="action-section">
+    <button 
+      class="btn btn-generate" 
+      [disabled]="isGenerating"
+      (click)="generateExcel()">
+      @if (isGenerating) {
+        <span class="spinner"></span>
+        Generating {{ formatNumber(numberOfRecords) }} Records...
+      } @else {
+        Generate Excel File
+      }
+    </button>
+    
+    >
+
+  @if (errorMessage) {
+    <div class="error-box">
+      <div class="error-header">
+        
+        <h4>Generation Failed</h4>
+      </div>
+      <p>{{ errorMessage }}</p>
+      <div class="error-help">
+        <p><strong>Troubleshooting:</strong></p>
+        <ul>
+          <li>Check if backend server is running on http://localhost:8080</li>
+          <li>Verify storage directory has write permissions</li>
+          <li>Try generating smaller number of records first</li>
+          <li>Check server console for detailed error messages</li>
+        </ul>
+      </div>
+    </div>
+  }
+
+  @if (isGenerating) {
+    <div class="progress-section">
+      <div class="progress-indicator">
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+        </div>
+        <div class="progress-stats">
+          <span class="progress-text">Generating {{ formatNumber(numberOfRecords) }} student records...</span>
+          <span class="progress-time">Creating Excel file with 6 columns according to specifications</span>
+        </div>
+      </div>
+      
+      <div class="generation-tips">
+        <p>📝 <strong>Generating data with specifications:</strong></p>
+        <ul>
+          <li>Student IDs: 1 to {{ numberOfRecords }}</li>
+          <li>First names: {{ dataSpecs.firstName.min }}-{{ dataSpecs.firstName.max }} characters</li>
+          <li>Last names: {{ dataSpecs.lastName.min }}-{{ dataSpecs.lastName.max }} characters</li>
+          <li>DOB: Random between {{ dataSpecs.dob.start }} and {{ dataSpecs.dob.end }}</li>
+          <li>Classes: {{ dataSpecs.class.options.join(', ') }}</li>
+          <li>Scores: Random between {{ dataSpecs.score.min }} and {{ dataSpecs.score.max }}</li>
+        </ul>
+      </div>
+    </div>
+  }
+
+  @if (generationComplete && !isGenerating) {
+    <div class="success-box">
+      <div class="success-header">
+        <h3>Excel File Generated Successfully!</h3>
+      </div>
+      
+      <div class="success-details">
+        <div class="success-grid">
+          <div class="success-item">
+            <span class="item-label">Status</span>
+            <span class="item-value success">COMPLETED</span>
+          </div>
+          <div class="success-item">
+            <span class="item-label">Generation Time</span>
+            <span class="item-value highlight">{{ formatTime(generationTime) }}</span>
+          </div>
+          <div class="success-item">
+            <span class="item-label">Records Generated</span>
+            <span class="item-value">{{ formatNumber(recordsGenerated) }}</span>
+          </div>
+          <div class="success-item">
+            <span class="item-label">File Size</span>
+            <span class="item-value">{{ calculateFileSize(recordsGenerated) }}</span>
+          </div>
+        </div>
+        
+        <div class="data-summary">
+          <h5> Generated Data Summary:</h5>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="summary-label">Student ID Range:</span>
+              <span class="summary-value">1 to {{ recordsGenerated }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Name Length:</span>
+              <span class="summary-value">{{ dataSpecs.firstName.min }}-{{ dataSpecs.firstName.max }} chars</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">DOB Range:</span>
+              <span class="summary-value">{{ dataSpecs.dob.start }} to {{ dataSpecs.dob.end }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Class Options:</span>
+              <span class="summary-value">{{ dataSpecs.class.options.join(', ') }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Score Range:</span>
+              <span class="summary-value">{{ dataSpecs.score.min }} to {{ dataSpecs.score.max }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Total Columns:</span>
+              <span class="summary-value">6 columns</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="file-info">
+          <div class="file-info-item">
+            <span class="info-label">File Name:</span>
+            <span class="info-value">{{ generatedFileName }}</span>
+          </div>
+          <div class="file-info-item">
+            <span class="info-label">Saved Location:</span>
+            <span class="info-value path">{{ generatedFilePath }}</span>
+          </div>
+        </div>
+      </div>
+      
+      
+    </div>
+  }
+</div>

@@ -1,0 +1,18 @@
+<nav class="navbar">
+  <div class="nav-content">
+    <h1 class="nav-title">Student Data Generato and management system </h1>
+    
+    <div class="nav-tabs">
+      @for (tab of tabs; track tab.id) {
+        <button 
+          class="nav-tab"
+          [class.active]="activeTab === tab.id"
+          (click)="switchTab(tab.id)">
+        
+          
+          <span class="tab-label">{{ tab.label }}</span>
+        </button>
+      }
+    </div>
+  </div>
+</nav>

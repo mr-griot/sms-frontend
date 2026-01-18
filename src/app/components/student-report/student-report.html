@@ -1,0 +1,353 @@
+<!-- student-report.html - Search only by Student ID -->
+<div class="card">
+  <h2 class="card-title">Student Report</h2>
+  
+  <!-- Error Message -->
+  @if (errorMessage) {
+    <div class="error-box" (click)="clearError()">
+      <div class="error-content">
+        <span class="error-icon">⚠️</span>
+        {{ errorMessage }}
+      </div>
+    </div>
+  }
+  
+  <!-- Success Message -->
+  @if (successMessage) {
+    <div class="success-box" (click)="clearSuccess()">
+      <div class="success-content">
+        <span class="success-icon">✅</span>
+        {{ successMessage }}
+      </div>
+    </div>
+  }
+  
+  <!-- Warning Message -->
+  @if (warningMessage) {
+    <div class="warning-box" (click)="clearWarning()">
+      <div class="warning-content">
+        <span class="warning-icon">⚠️</span>
+        {{ warningMessage }}
+        @if (duplicateCount > 1) {
+          <span class="duplicate-count">({{ duplicateCount }} duplicates found)</span>
+        }
+      </div>
+    </div>
+  }
+  
+  <!-- Search Section -->
+  <div class="search-section">
+    <h3>Search Student by ID</h3>
+    <div class="search-container">
+      <div class="search-input-group">
+        <input 
+          type="text"
+          [(ngModel)]="searchId" 
+          placeholder="Enter Student ID"
+          class="search-input"
+          (keyup.enter)="searchById()"
+          #idInput
+          pattern="[0-9]+"
+          title="Please enter only numbers" >
+        <div class="search-buttons">
+          <button 
+            class="btn btn-search" 
+            (click)="searchById()"
+            [disabled]="!searchId || isSearching">
+            @if (isSearching) {
+              <span class="spinner"></span>
+              Searching...
+            } @else {
+              Search
+            }
+          </button>
+          @if (searchId) {
+            <button class="btn btn-clear" (click)="clearSearch()">
+              Clear
+            </button>
+          }
+        </div>
+      </div>
+      
+      <!-- Search Help Text -->
+      
+      
+      <!-- Search Loading State -->
+      @if (isSearching) {
+        <div class="loading" style="padding: 20px; margin-top: 15px;">
+          <div class="loading-spinner" style="width: 30px; height: 30px;"></div>
+          <p>Searching for Student ID: <strong>{{ searchId }}</strong>...</p>
+        </div>
+      }
+      
+      
+      
+    </div>
+  </div>
+  
+  
+  @if (searchResult) {
+    <div class="search-results-section">
+      <div class="search-results-header">
+        <h3>
+          <span>✅</span>
+          Student Found
+          @if (searchTime) {
+            <span class="search-time">(Search time: {{ searchTime }})</span>
+          }
+        </h3>
+        <button class="btn-exit-search" (click)="clearSearch()">
+          Clear Search
+        </button>
+      </div>
+      
+      <!-- Duplicate Warning Banner -->
+      @if (warningMessage && duplicateCount > 1) {
+        <div class="duplicate-warning">
+          <div class="duplicate-warning-icon">⚠️</div>
+          <div class="duplicate-warning-content">
+            <strong>Data Integrity Warning</strong>
+            <p>Found {{ duplicateCount }} duplicate records for Student ID: <strong>{{ searchId }}</strong></p>
+            <p class="warning-note">Only the first record is shown below. Please contact the administrator to resolve this data integrity issue.</p>
+          </div>
+        </div>
+      }
+      
+      <div class="student-details-card">
+        <div class="detail-row">
+          <div class="detail-label">Student ID:</div>
+          <div class="detail-value">
+            <span class="student-id-badge">{{ searchResult.studentId }}</span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Name:</div>
+          <div class="detail-value">{{ searchResult.firstName }} {{ searchResult.lastName }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Class:</div>
+          <div class="detail-value">
+            <span [class]="getClassBadgeClass(searchResult.className)" class="class-badge">
+              {{ searchResult.className }}
+            </span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Date of Birth:</div>
+          <div class="detail-value">{{ formatDate(searchResult.dob) }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Score:</div>
+          <div class="detail-value">
+            <span [class]="getScoreClass(searchResult.score)" class="score-highlight">
+              {{ searchResult.score }}
+            </span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Search Details:</div>
+          <div class="detail-value">
+            <div class="search-details">
+              <span class="search-id-display">Searched ID: {{ searchId }}</span>
+              @if (searchTime) {
+                <span class="search-time-display">Time: {{ searchTime }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Additional Information -->
+      <div class="additional-info">
+        <p><strong>Backend Processing:</strong></p>
+        <ul>
+          <li>Student ID received as: <code>{{ searchId }}</code> (String)</li>
+          <li>Parsed to Long: <code>{{ searchResult.studentId }}</code></li>
+          <li>Database query completed successfully</li>
+        </ul>
+      </div>
+    </div>
+  }
+  
+  @if (searchId && !searchResult && !isSearching) {
+    <div class="search-results-section no-results">
+      <div class="search-results-header">
+        <h3>
+          <span>⚠️</span>
+          Student Not Found
+        </h3>
+        <button class="btn-exit-search" (click)="clearSearch()">
+          Clear Search
+        </button>
+      </div>
+      
+      <div class="no-results-message">
+        <p>No student found with ID: <strong>{{ searchId }}</strong></p>
+        <div class="no-results-details">
+          <p>💡 <strong>What happened:</strong></p>
+          <ul>
+            <li>The backend received your search: <code>{{ searchId }}</code></li>
+            <li>Parsed it as a number: <code>{{ getParsedSearchId() }}</code></li>
+            <li>Searched the database but found no matching records</li>
+          </ul>
+          <p class="hint">Please check the Student ID and try again.</p>
+          <div class="no-results-actions">
+            <button class="btn btn-try-again" (click)="clearSearch()">
+              Try Another Search
+            </button>
+            <button class="btn btn-view-all" (click)="clearSearch(); loadAllStudents()">
+              View All Students
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+  
+  <!-- Filter and Export -->
+  <div class="controls-section">
+    <div class="filters">
+      <div class="filter-group">
+        <label>Filter by Class:</label>
+        <select [(ngModel)]="selectedClass" (change)="onClassChange()" class="filter-select">
+          <option value="">All Classes</option>
+          @for (className of classes; track className) {
+            <option [value]="className">{{ className }}</option>
+          }
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label>Items per page:</label>
+        <select [(ngModel)]="pageSize" (change)="onPageSizeChange()" class="filter-select">
+          <option [value]="10">10</option>
+          <option [value]="25">25</option>
+          <option [value]="50">50</option>
+          <option [value]="100">100</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="export-buttons">
+      <button 
+        class="btn btn-export csv"
+        (click)="exportToCsv()"
+        [disabled]="isExporting || totalItems === 0">
+        @if (isExporting) {
+          <span class="spinner"></span>
+        }
+        Export CSV
+      </button>
+      <button 
+        class="btn btn-export excel"
+        (click)="exportToExcel()"
+        [disabled]="isExporting || totalItems === 0">
+        Export Excel
+      </button>
+      <button 
+        class="btn btn-export pdf"
+        (click)="exportToPdf()"
+        [disabled]="isExporting || totalItems === 0">
+        Export PDF
+      </button>
+    </div>
+  </div>
+  
+  <!-- Main Student Table (All Students) -->
+  <div class="table-section">
+    <div class="table-header">
+      <h3>
+        All Student Records
+        @if (searchResult) {
+          <span style="font-size: 14px; color: #546e7a; margin-left: 10px;">
+            (Search results shown above)
+          </span>
+        }
+      </h3>
+      <div class="table-info">
+        Showing {{ getDisplayStart() }} to {{ getDisplayEnd() }} of {{ totalItems }} records
+      </div>
+    </div>
+    
+    <div class="table-container">
+      @if (isLoading) {
+        <div class="loading">
+          <div class="loading-spinner"></div>
+          <p>Loading student data...</p>
+        </div>
+      } @else if (students.length > 0) {
+        <table class="student-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Date of Birth</th>
+              <th>Class</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (student of students; track student.studentId) {
+              <tr [class.search-match]="searchResult && student.studentId === searchResult.studentId">
+                <td>{{ student.studentId }}</td>
+                <td>{{ student.firstName }}</td>
+                <td>{{ student.lastName }}</td>
+                <td>{{ formatDate(student.dob) }}</td>
+                <td>
+                  <span [class]="getClassBadgeClass(student.className)" class="class-badge">
+                    {{ student.className }}
+                  </span>
+                </td>
+                <td>
+                  <span [class]="getScoreClass(student.score)" class="score-highlight">
+                    {{ student.score }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="no-data">
+          <p>No student records found</p>
+          @if (selectedClass) {
+            <button class="btn btn-clear-filter" (click)="clearClassFilter()">
+              Clear Class Filter
+            </button>
+          }
+        </div>
+      }
+    </div>
+    
+    <!-- Pagination -->
+    @if (totalPages > 1 && !isLoading) {
+      <div class="pagination">
+        <button 
+          class="pagination-btn"
+          (click)="goToPage(currentPage - 1)"
+          [disabled]="currentPage === 0">
+          ← Previous
+        </button>
+        
+        <div class="page-numbers">
+          @for (page of getPageNumbers(); track page) {
+            <button 
+              class="page-number"
+              [class.active]="page === currentPage"
+              (click)="goToPage(page)">
+              {{ page + 1 }}
+            </button>
+          }
+        </div>
+        
+        <button 
+          class="pagination-btn"
+          (click)="goToPage(currentPage + 1)"
+          [disabled]="currentPage === totalPages - 1">
+          Next →
+        </button>
+      </div>
+    }
+  </div>
+</div>

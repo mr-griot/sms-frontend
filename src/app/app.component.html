@@ -1,0 +1,24 @@
+<div class="container">
+  <app-navbar [activeTab]="activeTab" (tabChange)="activeTab = $event"></app-navbar>
+  
+  <main class="main-content">
+    <div class="tab-content">
+      @if (activeTab === 'generation') {
+        <app-excel-generator></app-excel-generator>
+      }
+      @if (activeTab === 'processing') {
+        <app-data-processing></app-data-processing>
+      }
+      @if (activeTab === 'upload') {
+        <app-data-upload></app-data-upload>
+      }
+      @if (activeTab === 'report') {
+        <app-student-report></app-student-report> <!-- Add this -->
+      }
+    </div>
+  </main>
+  
+  <app-footer></app-footer>
+</div>
+
+<router-outlet />

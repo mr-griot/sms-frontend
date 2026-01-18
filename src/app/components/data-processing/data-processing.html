@@ -1,0 +1,98 @@
+<!-- data-processing.html - UPDATED -->
+<div class="card">
+  <h2 class="card-title">B) Data Processing</h2>
+  <p class="card-subtitle">Read Excel file and Save into CSV file (Add +10 to scores)</p>
+  
+  <div class="file-section">
+    <div class="file-input">
+      <input 
+        type="file" 
+        id="excelFile"
+        accept=".xlsx,.xls"
+        (change)="onFileSelected($event)"
+        class="file-hidden">
+      <label for="excelFile" class="file-label">
+        <span class="file-icon">📁</span>
+        <span class="file-text">
+          {{ selectedFile ? selectedFile.name : 'Select Excel File' }}
+        </span>
+        <span class="file-btn">Browse</span>
+      </label>
+    </div>
+    
+    @if (selectedFile) {
+      <div class="file-info">
+        <p>Selected: {{ selectedFile.name }} ({{ formatFileSize(selectedFile.size) }})</p>
+      </div>
+    }
+  </div>
+
+  <div class="action-section">
+    <button 
+      class="btn btn-process" 
+      [disabled]="isProcessing || !selectedFile"
+      (click)="processExcel()">
+      @if (isProcessing) {
+        <span class="spinner"></span>
+        Processing...
+      } @else {
+        Process Excel to CSV (+10 Score)
+      }
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-box">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (isProcessing) {
+    <div class="progress-section">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width]="progress + '%'"></div>
+      </div>
+      <p class="progress-text">Uploading: {{ progress }}%</p>
+    </div>
+  }
+
+  @if (processingComplete && !isProcessing) {
+    <div class="success-box">
+      <div class="success-header">
+        <span class="success-icon">✅</span>
+        <h3>CSV File Created Successfully!</h3>
+      </div>
+      
+      <div class="processing-details">
+        <div class="detail-row">
+          <span class="detail-label">Status:</span>
+          <span class="detail-value success">Completed</span>
+        </div>
+        
+        <div class="detail-row">
+          <span class="detail-label">Processing Time:</span>
+          <span class="detail-value highlight">{{ formatTime(processingTime) }}</span>
+        </div>
+        
+        @if (recordsProcessed > 0) {
+          <div class="detail-row">
+            <span class="detail-label">Records Processed:</span>
+            <span class="detail-value">{{ recordsProcessed }}</span>
+          </div>
+        }
+        
+        <div class="detail-row">
+          <span class="detail-label">Score Adjustment:</span>
+          <span class="detail-value">+10 added to all scores</span>
+        </div>
+        
+        @if (csvFilePath) {
+          <div class="detail-row">
+            <span class="detail-label">Saved to:</span>
+            <span class="detail-value path">{{ csvFilePath }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,94 @@
+<!-- data-upload.html - UPDATED -->
+<div class="card">
+  <h2 class="card-title">C) Data Upload (CSV → Database)</h2>
+  <p class="card-subtitle">Upload processed CSV to database with score adjustment (+5)</p>
+  
+  <div class="file-section">
+    <div class="file-input">
+      <input 
+        type="file" 
+        id="csvFile"
+        accept=".csv"
+        (change)="onFileSelected($event)"
+        class="file-hidden">
+      <label for="csvFile" class="file-label">
+        <span class="file-icon">📁</span>
+        <span class="file-text">
+          {{ selectedFile ? selectedFile.name : 'Choose CSV File' }}
+        </span>
+        <span class="file-btn">Browse</span>
+      </label>
+    </div>
+    
+    @if (selectedFile) {
+      <div class="file-info">
+        <p>Selected: {{ selectedFile.name }} ({{ selectedFile.size | number }} bytes)</p>
+      </div>
+    }
+  </div>
+
+  <div class="action-section">
+    <button 
+      class="btn btn-upload" 
+      [disabled]="isUploading || !selectedFile"
+      (click)="uploadToDatabase()">
+      @if (isUploading) {
+        <span class="spinner"></span>
+        Uploading...
+      } @else {
+        Upload to Database (+5 Score)
+      }
+    </button>
+    
+    @if (uploadComplete && !isUploading) {
+      <div class="success-box">
+        <div class="success-header">
+          <span class="success-icon">✅</span>
+          <h3>Data Uploaded Successfully!</h3>
+        </div>
+        
+        <div class="upload-details">
+          <div class="detail-row">
+            <span class="detail-label">Status:</span>
+            <span class="detail-value success">Completed</span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="detail-label">Upload Time:</span>
+            <span class="detail-value highlight">{{ formatTime(uploadTime) }}</span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="detail-label">Records Inserted:</span>
+            <span class="detail-value">{{ recordsUploaded }}</span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="detail-label">Score Adjustment:</span>
+            <span class="detail-value">+5 added to all scores</span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="detail-label">Total Score Increase:</span>
+            <span class="detail-value highlight">+15 (from original)</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-box">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (isUploading) {
+    <div class="progress-section">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width]="progress + '%'"></div>
+      </div>
+      <p class="progress-text">{{ progress }}% uploaded</p>
+    </div>
+  }
+</div>
